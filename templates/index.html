@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JellyStore - Official Shop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="logo-container">
+        <h1>JELLY<span class="highlight">STORE</span></h1>
+        <p>Official Jelly Store</p>
+        
+        <div style="position: absolute; top: 20px; right: 20px;">
+            <a href="https://discord.gg/wqYQR5BVu6" target="_blank" style="background: #5865F2; color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-size: 0.9rem; margin-right: 15px; font-weight: bold;">Join Discord</a>
+            {% if logged_in %}
+                {% if role == 'admin' %}
+                    <a href="{{ url_for('admin') }}" style="color: var(--primary); text-decoration: none; margin-right: 15px;">Admin Panel</a>
+                {% elif role == 'media' %}
+                    <a href="{{ url_for('media_dashboard') }}" style="color: var(--primary); text-decoration: none; margin-right: 15px;">Media Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" style="color: #ff4757; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: #888; text-decoration: none; font-size: 0.9rem;">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Player Name Input -->
+        <div class="player-input-section">
+            <div class="input-group">
+                <label for="username">Minecraft Username:</label>
+                <input type="text" id="username" placeholder="e.g. Steve" required>
+            </div>
+            <div class="input-group" style="margin-top: 15px;">
+                <label for="promoCode">Promo Code:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="promoCode" placeholder="Optional">
+                    <button onclick="checkPromo()" style="width: auto; padding: 10px 20px; font-size: 0.9rem;">Apply</button>
+                </div>
+                <div id="promoMessage" style="margin-top: 5px; font-size: 0.9rem;"></div>
+            </div>
+        </div>
+
+        <div class="products">
+            <!-- VIP Rank -->
+            <div class="product-card vip-card">
+                <div class="badge">BEST VALUE</div>
+                <h2>VIP Rank</h2>
+                <p class="description">Get More Out Of Your Time!</p>
+                <div class="price">$4.99</div>
+                <button onclick="buyVIP()">Buy VIP Rank</button>
+            </div>
+
+            <!-- Cookie Points -->
+            <div class="product-card points-card">
+                <h2>Cookie Points</h2>
+                <p class="description">Purchase currency to use in the server Crates.</p>
+                
+                <div class="slider-container">
+                    <input type="range" id="pointsSlider" min="100" max="50000" step="100" value="100">
+                    <div class="slider-values">
+                        <span>100</span>
+                        <span>50,000</span>
+                    </div>
+                </div>
+
+                <div class="purchase-info">
+                    <p>Points: <span id="pointsDisplay">100</span> 🍪</p>
+                    <p>Cost: <span id="costDisplay">10c</span></p>
+                </div>
+
+                <button onclick="buyPoints()">Buy Cookie Points</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2024 JellyStore. All rights reserved. Not affiliated with Mojang.
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

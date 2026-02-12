@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JellyStore - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00ff41;
+            --secondary: #00b894;
+            --dark: #121212;
+            --card-bg: #1e1e1e;
+            --text: #f1f2f6;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(0, 255, 65, 0.6) 0%, transparent 60%),
+                radial-gradient(circle at 10% 20%, rgba(0, 184, 148, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 90% 20%, rgba(0, 184, 148, 0.2) 0%, transparent 40%),
+                linear-gradient(to bottom, #0a200a 0%, #000000 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--card-bg);
+            border-bottom: 2px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 255, 65, 0.1);
+            margin-bottom: 30px;
+        }
+        h1 { margin: 0; color: var(--primary); }
+        .logout {
+            color: #ff4757;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: 1px solid #ff4757;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .logout:hover { background: #ff4757; color: white; }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        h2 { border-bottom: 1px solid #333; padding-bottom: 10px; margin-top: 0; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        
+        th { color: var(--secondary); }
+        
+        .status-pending { color: #ffa502; font-weight: bold; }
+        .status-completed { color: var(--primary); font-weight: bold; }
+        
+        .no-data {
+            color: #777;
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .refresh-btn {
+            background: var(--secondary);
+            color: black;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Admin Dashboard</h1>
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </header>
+
+    <div class="container">
+        <!-- Store Finances -->
+        <div class="card" style="border-left: 5px solid #00ff41;">
+            <h2>Store Finances</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 0.9rem; color: #888; margin-bottom: 5px;">Payout PayPal</div>
+                    <div style="font-size: 1.1rem; color: white;">{{ owner_paypal }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.9rem; color: #888; margin-bottom: 5px;">Net Profit (After Media Cuts)</div>
+                    <div style="font-size: 2rem; color: #00ff41; font-weight: bold;">${{ "%.2f"|format(owner_earnings) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store Users & Credits -->
+        <div class="card">
+            <h2>Store Users & Credits</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Store Credit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user, data in store_users.items() %}
+                    <tr>
+                        <td>{{ user }}</td>
+                        <td>${{ "%.2f"|format(data.credit) }}</td>
+                        <td>
+                            <form action="{{ url_for('add_credit') }}" method="POST" style="display: flex; gap: 5px;">
+                                <input type="hidden" name="username" value="{{ user }}">
+                                <input type="number" name="amount" placeholder="Amount" step="0.01" style="padding: 5px; width: 80px;">
+                                <button type="submit" style="background: var(--primary); color: black; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Add</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #888;">No registered users yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pending Commands -->
+        <div class="card">
+            <h2>
+                Pending Commands (Queue)
+                <button class="refresh-btn" onclick="location.reload()">Refresh</button>
+            </h2>
+            {% if pending %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Commands Queued</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for player, cmds in pending.items() %}
+                        <tr>
+                            <td>{{ player }}</td>
+                            <td>
+                                {% for cmd in cmds %}
+                                    <code>{{ cmd }}</code><br>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">No commands waiting for plugin pickup.</div>
+            {% endif %}
+        </div>
+
+        <!-- Promo Codes -->
+        <div class="card">
+            <h2>Promo Codes</h2>
+            <form method="POST" style="margin-bottom: 20px; display: flex; gap: 10px;">
+                <input type="hidden" name="action" value="add_promo">
+                <input type="text" name="code" placeholder="Code (e.g. SAVE10)" required style="padding: 8px; border-radius: 5px; border: 1px solid #333; background: #000; color: white;">
+                <input type="number" name="discount" placeholder="% Off (e.g. 10)" required style="padding: 8px; border-radius: 5px; border: 1px solid #333; background: #000; color: white; width: 80px;">
+                <button type="submit" style="background: var(--primary); color: black; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Add</button>
+            </form>
+
+            {% if promos %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Discount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for code, discount in promos.items() %}
+                        <tr>
+                            <td>{{ code }}</td>
+                            <td>{{ discount }}%</td>
+                            <td><a href="{{ url_for('delete_promo', code=code) }}" style="color: #ff4757; text-decoration: none;">Delete</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">No active promo codes.</div>
+            {% endif %}
+        </div>
+
+        <!-- Media Users -->
+        <div class="card">
+            <h2>Media Accounts</h2>
+            <form method="POST" style="margin-bottom: 20px; display: flex; gap: 10px;">
+                <input type="hidden" name="action" value="add_media">
+                <input type="text" name="username" placeholder="Username" required style="padding: 8px; border-radius: 5px; border: 1px solid #333; background: #000; color: white;">
+                <input type="password" name="password" placeholder="Password" required style="padding: 8px; border-radius: 5px; border: 1px solid #333; background: #000; color: white;">
+                <input type="text" name="code" placeholder="Linked Promo Code" required style="padding: 8px; border-radius: 5px; border: 1px solid #333; background: #000; color: white;">
+                <button type="submit" style="background: var(--primary); color: black; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Create</button>
+            </form>
+
+            {% if media_users %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Code</th>
+                            <th>Earnings</th>
+                            <th>Payout Info</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user, data in media_users.items() %}
+                        <tr>
+                            <td>{{ user }}</td>
+                            <td>{{ data.promo_code }}</td>
+                            <td>${{ "%.2f"|format(data.earnings) }}</td>
+                            <td>
+                                {% if data.payout_type and data.payout_type != 'Not Set' %}
+                                    <span style="color: #00ff41;">{{ data.payout_type }}: {{ data.payout_details }}</span>
+                                {% else %}
+                                    <span style="color: #666;">Not Set</span>
+                                {% endif %}
+                            </td>
+                            <td><a href="{{ url_for('delete_media', username=user) }}" style="color: #ff4757; text-decoration: none;">Delete</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">No media accounts.</div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Purchases -->
+        <div class="card">
+            <h2>Recent Transactions</h2>
+            {% if history %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Player</th>
+                            <th>Item</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in history %}
+                        <tr>
+                            <td>{{ purchase.time }}</td>
+                            <td>{{ purchase.player }}</td>
+                            <td>{{ purchase.item }} (x{{ purchase.amount }})</td>
+                            <td>{{ purchase.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data">No purchase history available.</div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

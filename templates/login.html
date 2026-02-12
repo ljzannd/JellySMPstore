@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JellyStore - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(0, 255, 65, 0.6) 0%, transparent 60%),
+                radial-gradient(circle at 10% 20%, rgba(0, 184, 148, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 90% 20%, rgba(0, 184, 148, 0.2) 0%, transparent 40%),
+                linear-gradient(to bottom, #0a200a 0%, #000000 100%);
+            background-attachment: fixed;
+            color: #f1f2f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-box {
+            background: #1e1e1e;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.1);
+            border: 1px solid #333;
+            text-align: center;
+            width: 300px;
+        }
+        h2 { margin-bottom: 20px; color: #00ff41; }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background: #000;
+            color: #00ff41;
+            outline: none;
+        }
+        input:focus { border-color: #00ff41; }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #00ff41;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #00d2a8; }
+        .error { color: #ff4757; margin-top: 10px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h1>Welcome</h1>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" name="action" value="login" class="login-btn">Login</button>
+            <button type="submit" name="action" value="register" class="login-btn" style="background: transparent; border: 2px solid var(--primary); color: var(--primary); margin-top: 10px;">Create Account</button>
+        </form>
+    </div>
+
+</body>
+</html>

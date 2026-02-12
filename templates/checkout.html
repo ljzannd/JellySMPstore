@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - JellyStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .checkout-container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        .order-summary {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #555;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .payment-method {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .payment-method.active {
+            border-color: var(--primary);
+            background: rgba(0, 255, 65, 0.1);
+        }
+        .card-form {
+            display: none;
+        }
+        .card-form.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ccc;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: white;
+        }
+        .pay-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: black;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+        .pay-btn:hover {
+            box-shadow: 0 0 15px var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container" style="position: relative;">
+        <h1>JELLY<span class="highlight">STORE</span></h1>
+    </div>
+
+    <div class="checkout-container">
+        <h2 style="text-align: center; margin-bottom: 30px;">Secure Checkout</h2>
+
+        <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="order-row">
+                <span>Player</span>
+                <span>{{ player }}</span>
+            </div>
+            <div class="order-row">
+                <span>Item</span>
+                <span style="text-transform: capitalize;">{{ item_name }}</span>
+            </div>
+            {% if promo %}
+            <div class="order-row">
+                <span>Promo Code</span>
+                <span style="color: var(--primary);">{{ promo }}</span>
+            </div>
+            {% endif %}
+            <div class="total-row">
+                <span>Total</span>
+                <span>${{ price }}</span>
+            </div>
+        </div>
+
+        <h3>Select Payment Method</h3>
+        <div class="payment-methods">
+            <div class="payment-method active" onclick="selectMethod('credit')">Store Credit</div>
+            <div class="payment-method" onclick="selectMethod('paypal')">PayPal</div>
+        </div>
+
+        <form id="paymentForm" onsubmit="processPayment(event)">
+            <div id="credit-form" class="card-form active">
+                <div style="text-align: center; padding: 20px; color: #ccc;">
+                    <div style="font-size: 1.1rem; margin-bottom: 10px;">Your Balance: <span style="color: var(--primary); font-weight: bold;">${{ "%.2f"|format(credit) }}</span></div>
+                    {% if credit >= price|float %}
+                        <div style="color: #00ff41;">✔ Sufficient Funds</div>
+                    {% else %}
+                        <div style="color: #ff4757;">✘ Insufficient Funds</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="paypal-msg" class="card-form" style="text-align: center; padding: 20px; color: #ccc;">
+                You will be redirected to PayPal to complete your purchase safely.
+            </div>
+
+            <button type="submit" class="pay-btn" id="payBtn">Pay with Credit</button>
+        </form>
+    </div>
+
+    <script>
+        let useCredit = true;
+        const price = {{ price }};
+        const credit = {{ credit }};
+
+        function selectMethod(method) {
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+            if (method === 'credit') {
+                useCredit = true;
+                document.querySelectorAll('.payment-method')[0].classList.add('active');
+                document.getElementById('credit-form').classList.add('active');
+                document.getElementById('paypal-msg').classList.remove('active');
+                
+                const btn = document.getElementById('payBtn');
+                if (credit >= price) {
+                    btn.innerText = "Pay with Credit";
+                    btn.disabled = false;
+                    btn.style.background = "var(--primary)";
+                } else {
+                    btn.innerText = "Insufficient Credit";
+                    btn.disabled = true;
+                    btn.style.background = "#555";
+                }
+            } else {
+                useCredit = false;
+                document.querySelectorAll('.payment-method')[1].classList.add('active');
+                document.getElementById('credit-form').classList.remove('active');
+                document.getElementById('paypal-msg').classList.add('active');
+                
+                const btn = document.getElementById('payBtn');
+                btn.innerText = "Proceed to PayPal";
+                btn.disabled = false;
+                btn.style.background = "var(--primary)";
+            }
+        }
+
+        // Initialize button state
+        selectMethod('credit');
+
+        async function processPayment(e) {
+            e.preventDefault();
+            
+            if (!useCredit) {
+                // Mock PayPal redirect
+                alert("Redirecting to PayPal... (Simulation)");
+                // In real app: window.location.href = paypal_url;
+                return;
+            }
+
+            const btn = document.getElementById('payBtn');
+            const originalText = btn.innerText;
+            
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            // Simulate API delay
+            await new Promise(r => setTimeout(r, 1000));
+
+            // Actual purchase logic
+            const data = {
+                player: "{{ player }}",
+                item: "{{ item }}",
+                amount: {{ amount }},
+                promo: "{{ promo }}",
+                use_credit: true
+            };
+
+            try {
+                const response = await fetch('/api/buy', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    window.location.href = "/success?player={{ player }}&item={{ item_name }}";
+                } else {
+                    alert("Error: " + result.message);
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Payment failed. Please try again.");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Dashboard | JellyStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #121212;
+            padding: 20px;
+            border: 1px solid #333;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            color: var(--primary);
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+        .stat-label {
+            color: #888;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #121212;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #222;
+        }
+        th {
+            background: #1a1a1a;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        tr:hover {
+            background: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome, {{ user.username }}</h1>
+                <p style="color: #888;">Media Partner Dashboard</p>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn" style="background: #ff4757; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px;">Logout</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Your Code</div>
+                <div class="stat-value">{{ user.promo_code }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Uses</div>
+                <div class="stat-value">{{ count }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Earnings</div>
+                <div class="stat-value">${{ "%.2f"|format(user.earnings) }}</div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 30px;">
+            <h2>Payout Preference</h2>
+            <div style="background: #1a1a1a; padding: 20px; border-radius: 5px; border: 1px solid #333; margin-bottom: 20px;">
+                <div style="color: #888; font-size: 0.9rem; margin-bottom: 5px;">Current Method:</div>
+                <div style="font-size: 1.2rem; color: var(--primary);">
+                    {% if user.payout_type == 'Not Set' %}
+                        <span style="color: #ff4757;">Not Set</span>
+                    {% else %}
+                        {{ user.payout_type }} - {{ user.payout_details }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST" style="display: flex; gap: 15px; align-items: flex-end;">
+                <div style="flex: 1;">
+                    <label style="display: block; margin-bottom: 5px; color: #aaa;">Method</label>
+                    <select name="payout_type" style="width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: white; border-radius: 5px;">
+                        <option value="PayPal">PayPal</option>
+                        <option value="CashApp">CashApp</option>
+                        <option value="Venmo">Venmo</option>
+                        <option value="Store Credit">Store Credit</option>
+                    </select>
+                </div>
+                <div style="flex: 2;">
+                    <label style="display: block; margin-bottom: 5px; color: #aaa;">Details (Email, Tag, Username)</label>
+                    <input type="text" name="payout_details" placeholder="e.g. user@example.com or $CashTag" required style="width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: white; border-radius: 5px;">
+                </div>
+                <button type="submit" style="background: var(--primary); color: black; border: none; padding: 12px 20px; border-radius: 5px; font-weight: bold; cursor: pointer;">Update</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Sales History</h2>
+            {% if sales %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Player</th>
+                            <th>Item</th>
+                            <th>Price Paid</th>
+                            <th>Your Cut (10%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.time }}</td>
+                            <td>{{ sale.player }}</td>
+                            <td>{{ sale.item }}</td>
+                            <td>{{ sale.price }}</td>
+                            <td>
+                                {% if sale.actual_price_cents %}
+                                    ${{ "%.2f"|format(sale.actual_price_cents * 0.10 / 100) }}
+                                {% else %}
+                                    Unknown
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="no-data" style="text-align: center; padding: 40px; color: #666;">
+                    No sales used your code yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Successful - JellyStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 100px auto;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.4);
+        }
+        .checkmark {
+            font-size: 5rem;
+            color: #00ff41;
+            margin-bottom: 20px;
+        }
+        .details {
+            margin: 20px 0;
+            color: #ddd;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <h1>JELLY<span class="highlight">STORE</span></h1>
+    </div>
+
+    <div class="success-container">
+        <div class="checkmark">✔</div>
+        <h1 style="color: white;">Purchase Successful!</h1>
+        <p class="details">
+            Thank you, <span style="color: var(--primary); font-weight: bold;">{{ player }}</span>!<br>
+            You have received your <span style="color: var(--primary); font-weight: bold;">{{ item_name }}</span>.
+        </p>
+        <p style="color: #888; font-size: 0.9rem;">
+            Please allow up to 60 seconds for it to appear in-game.<br>
+            If you have issues, contact support on Discord.
+        </p>
+        <a href="{{ url_for('home') }}" style="display: inline-block; margin-top: 30px; padding: 12px 25px; background: var(--primary); color: black; text-decoration: none; font-weight: bold; border-radius: 5px;">Return to Store</a>
+    </div>
+</body>
+</html>
